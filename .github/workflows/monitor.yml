@@ -2,7 +2,7 @@ name: dune3-monitor
 
 on:
   schedule:
-    # 每 5 分钟一次（GitHub 允许的最小间隔，实际可能延迟几分钟）
+    # 每 5 分钟一次（GitHub 允许的最小间隔，实际可能延迟几分钟到几十分钟）
     - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
@@ -10,9 +10,14 @@ on:
         description: "发一封测试邮件（验证 SMTP）"
         type: boolean
         default: false
+      chain:
+        description: "跑完自动排下一轮（接力模式，内部使用）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write
 
 # 同一时间只跑一个，避免两轮同时读改 state.json
 concurrency:
@@ -22,7 +27,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,3 +71,29 @@ jobs:
           git config user.email "dune3-monitor@users.noreply.github.com"
           git commit -m "state: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+
+      # GitHub 对新仓库的 cron 可能延迟很久，接力模式不依赖官方定时器：
+      # 本轮跑完后睡 4 分钟，再用 GITHUB_TOKEN 触发下一轮（chain=true 继续接力）。
+      - name: Queue next run
+        if: ${{ always() && inputs.chain }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "next run in 4 minutes"
+          sleep 240
+          for i in 1 2 3; do
+            if curl -sf -X POST \
+                 -H "Authorization: Bearer $GH_TOKEN" \
+                 -H "Accept: application/vnd.github+json" \
+                 -H "X-GitHub-Api-Version: 2022-11-28" \
+                 "https://api.github.com/repos/$REPO/actions/workflows/monitor.yml/dispatches" \
+                 -d '{"ref":"main","inputs":{"chain":"true"}}'; then
+              echo "next run queued"
+              exit 0
+            fi
+            echo "dispatch failed, retry $i"
+            sleep 10
+          done
+          echo "failed to queue next run"
+          exit 1
