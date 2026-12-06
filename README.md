@@ -153,9 +153,21 @@ IMAX 场次，第一封邮件就会来。影院后续在 12 月加更多场次�
 - 3 个 Secrets（`MAOYAN_SMTP_USER` / `MAOYAN_SMTP_PASS` / `MAOYAN_SMTP_TO`）已填入，
   并从云端实发测试邮件成功（日志 `邮件已发送`）。
 - 本机监控已停用，全局只跑云端一处，避免两边各自维护去重状态。
+- 接力模式实测：15:53 那轮跑完自动在 15:57 起了下一轮。
 
 **验证与手动触发**：`Actions → dune3-monitor → Run workflow`，勾上
 “发一封测试邮件”可随时复验 SMTP；不勾就是普通跑一轮（发现变化才发信）。
+
+### 为什么是“接力”而不是纯定时
+
+实测：仓库建好一小时后，GitHub 自己的 cron 一次都没触发（工作流是 active 的，
+手动触发每次都正常）。新仓库的 schedule 延迟不可控，所以工作流默认走**接力模式**：
+本轮跑完 → 睡 4 分钟 → 用 `GITHUB_TOKEN` 触发下一轮（`chain=true`），实际节奏约
+5 分钟一轮，不依赖 GitHub 定时器。cron 保留作兜底：等它恢复后会多一条独立的轮询，
+因为状态去重，不会重复发信。
+
+要停：`Actions → dune3-monitor` 右上角 `...` → `Disable workflow`（同时停掉 cron 和接力）。
+注意别手动用 `chain=true` 再点一次，那会多起一条接力链。
 
 **重新部署到别的账号**（如果你想换个仓库）：在本目录 `git init -b main && git add -A &&
 git commit && git remote add origin <新仓库地址> && git push -u origin main` 即可，工作流原样可用。
