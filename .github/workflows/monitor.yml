@@ -30,6 +30,7 @@ jobs:
       - name: Check tickets
         env:
           MAOYAN_CI: "1"
+          PYTHONIOENCODING: "utf-8"
           MAOYAN_SMTP_USER: ${{ secrets.MAOYAN_SMTP_USER }}
           MAOYAN_SMTP_PASS: ${{ secrets.MAOYAN_SMTP_PASS }}
           MAOYAN_SMTP_TO: ${{ secrets.MAOYAN_SMTP_TO }}
