@@ -140,39 +140,30 @@ IMAX 场次，第一封邮件就会来。影院后续在 12 月加更多场次�
 > 注：状态码 0/1 的含义是按实测推断的（12/20 已可买的场次是 0，只有日期没有价格的
 > 预售场次是 1）。邮件里同时保留原始状态，若猫眼改语义，以购票页为准。
 
-## 六、关机也监测：GitHub Actions（可选）
+## 六、关机也监测：GitHub Actions（已部署）
 
 本机程序在关机/睡眠时当然跑不了。想做到跟电脑开关机无关，可以把同一个
 `monitor.py` 交给 GitHub 的服务器，每 5 分钟跑一次 `--once`，发现变化直接发邮件。
 数据只暴露影片/影院 ID，不含任何密码。
 
-**一次性部署（约 5 分钟）**
+**当前状态**：仓库已建好并推送成功 —— <https://github.com/StarRob1n/dune3-monitor>
+（公开仓库；Actions 免费不限时长，私有仓库每月 2000 分钟不够 5 分钟一轮的 2800+ 分钟）。
+已在云端手动跑通一轮：两家影院均“抓取成功”，目标日期 0 场，`state.json` 已回写仓库。
 
-1. 在 GitHub 建一个**公开（Public）**空仓库，比如 `dune3-monitor`。
-   > 公开仓库的 Actions 免费且不限时长；私有仓库每月免费 2000 分钟，
-   > 而 5 分钟一轮一个月要 2800+ 分钟，会超。仓库里没有敏感信息，公开无妨
-   > （SMTP 授权码放在 Secrets，不会进代码）。
-2. 在本目录执行（把 `<你的用户名>` 换成实际账号）：
+**只剩一步：填 3 个 Secrets**（打开
+`Settings → Secrets and variables → Actions → New repository secret`）：
 
-   ```bat
-   git init -b main
-   git add -A
-   git commit -m "init dune3 monitor"
-   git remote add origin https://github.com/<你的用户名>/dune3-monitor.git
-   git push -u origin main
-   ```
+| Secret 名 | 值 |
+| --- | --- |
+| `MAOYAN_SMTP_USER` | 发件 QQ 邮箱，如 `123456@qq.com` |
+| `MAOYAN_SMTP_PASS` | QQ 邮箱的 SMTP 授权码（不是登录密码） |
+| `MAOYAN_SMTP_TO` | 收件邮箱，多个用英文逗号分隔 |
 
-3. 打开仓库 `Settings → Secrets and variables → Actions → New repository secret`，
-   加三个：
+填完在 `Actions → dune3-monitor → Run workflow` 手动跑一次，日志里出现“抓取成功”、
+没有“邮件未配置完整”就算通了。之后每 5 分钟自动跑。
 
-   | Secret 名 | 值 |
-   | --- | --- |
-   | `MAOYAN_SMTP_USER` | 发件 QQ 邮箱，如 `123456@qq.com` |
-   | `MAOYAN_SMTP_PASS` | QQ 邮箱的 SMTP 授权码（不是登录密码） |
-   | `MAOYAN_SMTP_TO` | 收件邮箱，多个用英文逗号分隔 |
-
-4. 打开仓库 `Actions` 页，若提示工作流需启用就点启用；选 `dune3-monitor` →
-   `Run workflow` 手动跑一次，确认日志里出现“抓取成功”且没有报错。之后每 5 分钟自动跑。
+**重新部署到别的账号**（如果你想换个仓库）：在本目录 `git init -b main && git add -A &&
+git commit && git remote add origin <新仓库地址> && git push -u origin main` 即可，工作流原样可用。
 
 **它怎么判断“变化”**：每轮结束把 `state.json` 提交回仓库（只在真正影响判断时提交，
 不会每轮都产生提交）。所以云端和本机共用同一份去重状态——**建议二选一**：
