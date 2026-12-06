@@ -146,21 +146,16 @@ IMAX 场次，第一封邮件就会来。影院后续在 12 月加更多场次�
 `monitor.py` 交给 GitHub 的服务器，每 5 分钟跑一次 `--once`，发现变化直接发邮件。
 数据只暴露影片/影院 ID，不含任何密码。
 
-**当前状态**：仓库已建好并推送成功 —— <https://github.com/StarRob1n/dune3-monitor>
+**当前状态**：已完成部署并验证 —— <https://github.com/StarRob1n/dune3-monitor>
 （公开仓库；Actions 免费不限时长，私有仓库每月 2000 分钟不够 5 分钟一轮的 2800+ 分钟）。
-已在云端手动跑通一轮：两家影院均“抓取成功”，目标日期 0 场，`state.json` 已回写仓库。
 
-**只剩一步：填 3 个 Secrets**（打开
-`Settings → Secrets and variables → Actions → New repository secret`）：
+- 云端已跑通两轮：两家影院均“抓取成功”，目标日期 0 场，`state.json` 已回写仓库。
+- 3 个 Secrets（`MAOYAN_SMTP_USER` / `MAOYAN_SMTP_PASS` / `MAOYAN_SMTP_TO`）已填入，
+  并从云端实发测试邮件成功（日志 `邮件已发送`）。
+- 本机监控已停用，全局只跑云端一处，避免两边各自维护去重状态。
 
-| Secret 名 | 值 |
-| --- | --- |
-| `MAOYAN_SMTP_USER` | 发件 QQ 邮箱，如 `123456@qq.com` |
-| `MAOYAN_SMTP_PASS` | QQ 邮箱的 SMTP 授权码（不是登录密码） |
-| `MAOYAN_SMTP_TO` | 收件邮箱，多个用英文逗号分隔 |
-
-填完在 `Actions → dune3-monitor → Run workflow` 手动跑一次，日志里出现“抓取成功”、
-没有“邮件未配置完整”就算通了。之后每 5 分钟自动跑。
+**验证与手动触发**：`Actions → dune3-monitor → Run workflow`，勾上
+“发一封测试邮件”可随时复验 SMTP；不勾就是普通跑一轮（发现变化才发信）。
 
 **重新部署到别的账号**（如果你想换个仓库）：在本目录 `git init -b main && git add -A &&
 git commit && git remote add origin <新仓库地址> && git push -u origin main` 即可，工作流原样可用。
