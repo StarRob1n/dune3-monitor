@@ -1,0 +1,53 @@
+name: dune3-monitor
+
+on:
+  schedule:
+    # 每 5 分钟一次（GitHub 允许的最小间隔，实际可能延迟几分钟）
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# 同一时间只跑一个，避免两轮同时读改 state.json
+concurrency:
+  group: dune3-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check tickets
+        env:
+          MAOYAN_CI: "1"
+          MAOYAN_SMTP_USER: ${{ secrets.MAOYAN_SMTP_USER }}
+          MAOYAN_SMTP_PASS: ${{ secrets.MAOYAN_SMTP_PASS }}
+          MAOYAN_SMTP_TO: ${{ secrets.MAOYAN_SMTP_TO }}
+        run: python monitor.py --once
+
+      - name: Persist state
+        if: always()
+        run: |
+          if [ ! -f state.json ]; then
+            echo "state.json not found, nothing to persist"
+            exit 0
+          fi
+          git add state.json
+          if git diff --cached --quiet; then
+            echo "state unchanged"
+            exit 0
+          fi
+          git config user.name "dune3-monitor"
+          git config user.email "dune3-monitor@users.noreply.github.com"
+          git commit -m "state: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

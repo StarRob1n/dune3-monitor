@@ -1,0 +1,43 @@
+{
+  "movie": {
+    "id": 1503101,
+    "names": ["沙丘3", "沙丘：第三部", "沙丘第三部", "Dune: Part Three"]
+  },
+  "city": "上海",
+  "cinemas": [
+    { "id": "37534", "name": "MOViE MOViE 影城（前滩太古里店）" },
+    { "id": "42020", "name": "正大乐影城（上海正大广场IMAX店）" }
+  ],
+  "dates": ["2027-01-01", "2027-01-02", "2027-01-03"],
+  "hall_keywords": ["IMAX"],
+  "poll_interval_sec": 300,
+  "night": {
+    "start": "01:00",
+    "end": "07:00",
+    "interval_sec": 900
+  },
+  "http": {
+    "timeout": 15,
+    "retries": 3
+  },
+  "notify": {
+    "email": {
+      "enabled": true,
+      "smtp_host": "smtp.qq.com",
+      "smtp_port": 465,
+      "use_ssl": true,
+      "username": "",
+      "password": "",
+      "to": []
+    },
+    "push": {
+      "provider": "none",
+      "token": ""
+    }
+  },
+  "notify_on_listing": true,
+  "log": {
+    "max_bytes": 2097152,
+    "backup_count": 3
+  }
+}
