@@ -4,7 +4,12 @@ on:
   schedule:
     # 每 5 分钟一次（GitHub 允许的最小间隔，实际可能延迟几分钟）
     - cron: "*/5 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "发一封测试邮件（验证 SMTP）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +31,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Test email
+        if: ${{ inputs.test_notify }}
+        env:
+          PYTHONIOENCODING: "utf-8"
+          MAOYAN_SMTP_USER: ${{ secrets.MAOYAN_SMTP_USER }}
+          MAOYAN_SMTP_PASS: ${{ secrets.MAOYAN_SMTP_PASS }}
+          MAOYAN_SMTP_TO: ${{ secrets.MAOYAN_SMTP_TO }}
+        run: python monitor.py --test-notify
 
       - name: Check tickets
         env:
