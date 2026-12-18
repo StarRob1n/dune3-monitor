@@ -3,27 +3,19 @@
   "cinemas": {
     "37534": {
       "name": "MOViE MOViE 影城（前滩太古里店）",
-      "movie_found": true,
-      "movie_title": "沙丘3",
-      "movie_id": 1503101,
-      "all_dates": [
-        "2026-12-19",
-        "2026-12-20",
-        "2026-12-26"
-      ],
+      "movie_found": false,
+      "movie_title": "",
+      "movie_id": null,
+      "all_dates": [],
       "shows": {},
       "listed_notified": true
     },
     "42020": {
       "name": "正大乐影城（上海正大广场IMAX店）",
-      "movie_found": true,
-      "movie_title": "沙丘3",
-      "movie_id": 1503101,
-      "all_dates": [
-        "2026-12-19",
-        "2026-12-20",
-        "2026-12-31"
-      ],
+      "movie_found": false,
+      "movie_title": "",
+      "movie_id": null,
+      "all_dates": [],
       "shows": {},
       "listed_notified": true
     }
